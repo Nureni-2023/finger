@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login and Register System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 400px;
+        }
+        .button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 18px;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .hidden {
+            display: none;
+        }
+        .sensor {
+            width: 80px;
+            height: 80px;
+            margin: 20px auto;
+            background-color: #007bff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .sensor .lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 60%, white 60%, white 62%, transparent 62%),
+                        radial-gradient(circle, transparent 45%, white 45%, white 47%, transparent 47%),
+                        radial-gradient(circle, transparent 30%, white 30%, white 32%, transparent 32%),
+                        radial-gradient(circle, transparent 15%, white 15%, white 17%, transparent 17%);
+            background-repeat: no-repeat;
+            background-position: center;
+            transform: rotate(45deg);
+        }
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f9f9fc;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+        }
+        .dashboard h1 {
+            color: #333;
+        }
+        .dashboard .card {
+            background: white;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Landing Page -->
+    <div id="landing-page" class="container">
+        <h1>Welcome to Our Platform</h1>
+        <button class="button" onclick="showRegister()">Register</button>
+        <button class="button" onclick="showLogin()">Login</button>
+    </div>
+
+    <!-- Registration Page -->
+    <div id="register-page" class="container hidden">
+        <h1>Register</h1>
+        <input type="text" id="reg-username" placeholder="Username" class="input-field">
+        <input type="password" id="reg-password" placeholder="Password" class="input-field">
+        <button class="button" onclick="registerUser()">Register</button>
+        <button class="button" onclick="showLanding()">Back</button>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="container hidden">
+        <h1>Login</h1>
+        <input type="text" id="login-username" placeholder="Username" class="input-field">
+        <input type="password" id="login-password" placeholder="Password" class="input-field">
+        <button class="button" onclick="manualLogin()">Login</button>
+        <div class="sensor" onclick="authenticate()">
+            <div class="lines"></div>
+        </div>
+        <p id="status">Use fingerprint or login manually.</p>
+        <button class="button" onclick="showLanding()">Back</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="container hidden">
+        <h1>Dashboard</h1>
+        <div class="card">
+            <h2>Account Balance</h2>
+            <p>$0.00</p>
+        </div>
+        <div class="card">
+            <h2>Purchase Airtime</h2>
+            <button class="button">Buy Airtime</button>
+        </div>
+        <div class="card">
+            <h2>Pay Bills</h2>
+            <button class="button">Pay Now</button>
+        </div>
+        <button class="button" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        let users = {};
+
+        // Function to show the landing page
+        function showLanding() {
+            document.getElementById('landing-page').classList.remove('hidden');
+            document.getElementById('register-page').classList.add('hidden');
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        // Function to show the register page
+        function showRegister() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('register-page').classList.remove('hidden');
+        }
+
+        // Function to show the login page
+        function showLogin() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+        }
+
+        // Register a new user
+        function registerUser() {
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+
+            if (username && password) {
+                users[username] = password;
+                alert('Registration successful! You can now log in.');
+                document.getElementById('register-page').classList.add('hidden');
+                showLogin();
+            } else {
+                alert('Please fill in all fields.');
+            }
+        }
+
+        // Manual login functionality
+        function manualLogin() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            if (users[username] === password) {
+                alert('Successful login!');
+                showDashboard();
+            } else {
+                alert('Wrong credentials. Please try again.');
+            }
+        }
+
+        // Fingerprint authentication
+        async function authenticate() {
+            const statusElement = document.getElementById('status');
+            statusElement.textContent = "Authenticating with fingerprint...";
+
+            if (!window.PublicKeyCredential) {
+                statusElement.textContent = "Your browser does not support WebAuthn.";
+                return;
+            }
+
+            try {
+                const publicKeyCredentialRequestOptions = {
+                    challenge: new Uint8Array([1, 2, 3, 4, 5]), // Replace with server-provided random challenge
+                    allowCredentials: [] // Add server-defined credentials if needed
+                };
+
+                const credential = await navigator.credentials.get({ publicKey: publicKeyCredentialRequestOptions });
+
+                if (credential) {
+                    alert('Fingerprint authentication successful!');
+                    showDashboard();
+                } else {
+                    statusElement.textContent = "Fingerprint authentication failed.";
+                }
+            } catch (error) {
+                statusElement.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // Show the dashboard after successful login
+        function showDashboard() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+        }
+
+        // Logout and show the landing page
+        function logout() {
+            showLanding();
+        }
+
+        // Initialize the page with the landing page
+        showLanding();
+    </script>
+</body>
+</html>

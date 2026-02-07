@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+        }
+        .login-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 300px;
+        }
+        .login-container h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .login-button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .login-button:hover {
+            background-color: #0056b3;
+        }
+        .sensor {
+            width: 80px;
+            height: 80px;
+            margin: 20px auto;
+            background-color: #007bff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .sensor .lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 60%, white 60%, white 62%, transparent 62%),
+                        radial-gradient(circle, transparent 45%, white 45%, white 47%, transparent 47%),
+                        radial-gradient(circle, transparent 30%, white 30%, white 32%, transparent 32%),
+                        radial-gradient(circle, transparent 15%, white 15%, white 17%, transparent 17%);
+            background-repeat: no-repeat;
+            background-position: center;
+            transform: rotate(45deg);
+        }
+        .sensor:active {
+            background-color: #0056b3;
+        }
+        .dashboard {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="login-page">
+        <h1>Login</h1>
+        <input type="text" id="username" class="input-field" placeholder="Username">
+        <input type="password" id="password" class="input-field" placeholder="Password">
+        <button class="login-button" onclick="manualLogin()">Login</button>
+        <div class="sensor" onclick="authenticate()">
+            <div class="lines"></div>
+        </div>
+        <p id="status">Use fingerprint or login manually.</p>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+        <h1>Welcome to the Dashboard</h1>
+        <p>Dashboard content goes here.</p>
+        <button class="login-button" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        // JavaScript for login functionality
+        function manualLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === "admin" && password === "password") {
+                showDashboard();
+            } else {
+                alert("Invalid credentials");
+            }
+        }
+
+        async function authenticate() {
+            const statusElement = document.getElementById('status');
+            statusElement.textContent = "Authenticating with fingerprint...";
+
+            if (!window.PublicKeyCredential) {
+                statusElement.textContent = "Your browser does not support WebAuthn.";
+                return;
+            }
+
+            try {
+                const publicKeyCredentialRequestOptions = {
+                    challenge: new Uint8Array([1, 2, 3, 4, 5]), // Replace with server-provided random challenge
+                    allowCredentials: [] // Add server-defined credentials if needed
+                };
+
+                const credential = await navigator.credentials.get({ publicKey: publicKeyCredentialRequestOptions });
+
+                if (credential) {
+                    showDashboard();
+                } else {
+                    statusElement.textContent = "Fingerprint authentication failed.";
+                }
+            } catch (error) {
+                statusElement.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }
+
+        function logout() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('login-page').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
